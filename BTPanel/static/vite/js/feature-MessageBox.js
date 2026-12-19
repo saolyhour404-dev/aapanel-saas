@@ -1,0 +1,31 @@
+;(() => {
+	const stylesheetSelector = "link[rel=stylesheet]"
+	const loaded = new Set(Array.from(document.querySelectorAll(stylesheetSelector)).map(link => link.href))
+	const version = "1796111368028"
+	const findLoadedLink = href => Array.from(document.querySelectorAll(stylesheetSelector)).find(link => link.href === href)
+	const removeAfterLoad = (freshLink, staleLink) => {
+		const remove = () => staleLink.remove()
+		if (freshLink.sheet) {
+			requestAnimationFrame(remove)
+			return
+		}
+		freshLink.addEventListener("load", remove, { once: true })
+	}
+	for (const link of Array.from(document.querySelectorAll(stylesheetSelector))) {
+		const url = new URL(link.href, location.href)
+		if (url.origin !== location.origin || url.searchParams.get("v") === version) continue
+		url.searchParams.set("v", version)
+		if (loaded.has(url.href)) {
+			const freshLink = findLoadedLink(url.href)
+			if (freshLink && freshLink !== link) removeAfterLoad(freshLink, link)
+			continue
+		}
+		const freshLink = document.createElement("link")
+		freshLink.rel = "stylesheet"
+		freshLink.href = url.href
+		link.parentNode?.insertBefore(freshLink, link.nextSibling)
+		loaded.add(url.href)
+		removeAfterLoad(freshLink, link)
+	}
+})();
+import{r as e}from"./rolldown-runtime.js?v=1796111368028";import{$n as t,An as n,Br as r,Cn as i,Dr as a,En as o,Gn as s,Ln as c,Mn as l,Mr as u,Sr as d,Tn as f,Zn as p,_n as m,fr as h,gr as g,ii as _,kn as v,nr as y,pr as b,ur as x,wn as S,wr as C,yr as w,zn as T}from"./vendor-utils.js?v=1796111368028";import{l as E,p as D}from"./vendor-vue.js?v=1796111368028";import{It as O,R as k,V as A,v as j,yt as M}from"./vendor-naive.js?v=1796111368028";import{Ap as N,Ca as P,Cd as F,Ed as ee,Ia as I,Nd as L,Xf as R,i as z,jp as B,tn as V,yd as H}from"./app.js?v=1796111368028";import{aa as U,oa as W,ra as G}from"./app-components.js?v=1796111368028";import{Hd as K,Ud as q}from"./app-shared.js?v=1796111368028";import{l as J,u as Y}from"./app-base.js?v=1796111368028";c();function X(e){return typeof e==`function`||Object.prototype.toString.call(e)===`[object Object]`&&!T(e)}var Z=l({name:`EmptyBox`,setup(e,{slots:t}){let r=z(),{t:i}=E(),a=()=>{K()};return()=>{var e;let o;return n(m,null,[r.taskCount===0?n(O,{class:`pt-80px`,size:`huge`,description:i(`Layout.MessageBox.index_1`)},null):n(m,null,[n(k,{class:`justify-between! flex-nowrap!`},{default:()=>[n(`span`,null,[i(`Layout.MessageBox.index_2`)]),n(M,{text:!0,type:`primary`,onClick:a},X(o=i(`Public.Status.Restart`))?o:{default:()=>[o]})]}),n(A,{class:`mt-12px! mb-16px!`},null),(e=t.default)==null?void 0:e.call(t)])])}}});c(),g(),r();var Q={class:`h-460px overflow-auto`},te={class:`install`},$={key:0,class:`cmd`},ne=R(l({__name:`index`,setup(e,{expose:r}){let a=z(),c=V(),l=H(),d=C(``),{send:g,close:w}=q(`/sock_shell`,{onMessage:(e,t)=>{let n=t.data;B(n)&&(d.value+=n)}}),T=()=>{g(`tail -n 100 -f /tmp/panelExec.log`)},E=async e=>{w(),await F({id:e}),await l.getList()},D=()=>{if(l.taskList.length){let{type:e,status:t}=l.taskList[0];e===`execshell`&&(t===`-1`?(d.value=``,T()):setTimeout(async()=>{await l.getList(),D()},2e3))}};x(()=>a.taskCount,e=>{e&&D(),c.getMessageCount()}),s(()=>{w()});let O=async()=>{await l.getList(),a.taskCount!==0&&(D(),l.onRepetion())};return O(),r({init:O}),(e,r)=>{let a=M,s=k,c=y(`scroll-bottom`);return p(),S(u(Z),null,{default:h(()=>[i(`div`,Q,[(p(!0),o(m,null,t(u(l).taskList,t=>(p(),o(`div`,{key:t.id},[t.type===`execshell`?(p(),o(m,{key:0},[n(s,{class:`justify-between! mb-8px`},{default:h(()=>[i(`span`,te,_(t.name),1),i(`div`,null,[v(_(t.status===`0`?`waiting`:e.$t(`Soft.index_40`))+` `,1),r[0]||(r[0]=i(`img`,{src:`data:image/gif;base64,R0lGODlhDgACAIAAAHNzcwAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQFDgABACwAAAAAAgACAAACAoRRACH5BAUOAAEALAQAAAACAAIAAAIChFEAIfkEBQ4AAQAsCAAAAAIAAgAAAgKEUQAh+QQJDgABACwAAAAADgACAAACBoyPBpu9BQA7`},null,-1)),r[1]||(r[1]=i(`span`,{class:`px-5px`},`|`,-1)),n(a,{type:`primary`,text:``,onClick:e=>E(t.id)},{default:h(()=>[v(_(e.$t(`Public.Btn.Del`)),1)]),_:1},8,[`onClick`])])]),_:2},1024),t.status===`-1`?b((p(),o(`pre`,$,[v(_(u(d)),1)])),[[c]]):f(``,!0)],64)):f(``,!0)]))),128))])]),_:1})}}}),[[`__scopeId`,`data-v-53c9cde2`]]);c(),g();var re=l({__name:`index`,setup(e,{expose:t}){let r=V(),{loading:i,table:a,columns:o,search:s}=D(r),c=()=>{r.getMessageCount()};return t({init:c}),(e,t)=>{let r=G,l=U,d=W;return p(),S(d,null,{table:h(()=>[n(r,{loading:u(i),data:u(a).data,columns:u(o)},null,8,[`loading`,`data`,`columns`])]),pageRight:h(()=>[n(l,{page:u(s).p,"onUpdate:page":t[0]||(t[0]=e=>u(s).p=e),"page-size":u(s).limit,"onUpdate:pageSize":t[1]||(t[1]=e=>u(s).limit=e),"item-count":u(a).total,"page-slot":5,"show-size-picker":!1,onRefresh:c},null,8,[`page`,`page-size`,`item-count`])]),_:1})}}});c(),g();var ie=R(l({__name:`index`,setup(e,{expose:t}){let r=C(`None`),{loading:i,setLoading:a}=I(),o=async()=>{try{a(!0);let{message:e}=await ee();N(e)&&(r.value=B(e.result)?e.result:`None`)}finally{a(!1)}};return o(),t({init:o}),(e,t)=>{let a=Y,o=j;return p(),S(o,{class:`h-full`,show:u(i)},{default:h(()=>[n(a,{log:u(r)},null,8,[`log`])]),_:1},8,[`show`])}}}),[[`__scopeId`,`data-v-8405edde`]]);c(),g();var ae={class:`h-550px`},oe=l({__name:`index`,setup(e,{expose:t}){let{t:r}=E(),i=z(),s=V(),c=C(`task`),l=d([{key:`task`,label:()=>n(`span`,null,[r(`Layout.MessageBox.index_3`),v(` (`),i.taskCount,v(`)`)]),component:a(ne)},{key:`message`,label:()=>n(`span`,null,[r(`Layout.MessageBox.index_4`),v(` (`),s.listConut,v(`)`)]),component:a(re)},{key:`log`,label:r(`Layout.MessageBox.index_5`),component:a(ie)}]);return s.getMessageCount(),t({onClose:()=>{P()}}),(e,t)=>{let r=J;return p(),o(`div`,ae,[n(r,{value:u(c),"onUpdate:value":t[0]||(t[0]=e=>w(c)?c.value=e:null),ref:`tabsRef`,data:u(l)},null,8,[`value`,`data`])])}}}),se=e({default:()=>ce}),ce=oe;c(),g();var le=l({__name:`install-log`,props:{id:{}},setup(e,{expose:t}){let n=e,r=C(`None`),{loading:i,setLoading:a}=I(),o=async()=>{try{a(!0);let{message:e}=await L({path:`/www/server/panel/logs/installed/task_${n.id}.log`,lines:2e3});N(e)&&(r.value=e.result||`None`)}catch(e){r.value=`None`}finally{a(!1)}};return o(),t({init:o}),(e,t)=>{let n=Y;return p(),S(n,{log:u(r),loading:u(i)},null,8,[`log`,`loading`])}}}),ue=e({default:()=>de}),de=le;export{se as n,ue as t};

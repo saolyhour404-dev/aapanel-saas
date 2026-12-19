@@ -1,0 +1,31 @@
+;(() => {
+	const stylesheetSelector = "link[rel=stylesheet]"
+	const loaded = new Set(Array.from(document.querySelectorAll(stylesheetSelector)).map(link => link.href))
+	const version = "1796111368028"
+	const findLoadedLink = href => Array.from(document.querySelectorAll(stylesheetSelector)).find(link => link.href === href)
+	const removeAfterLoad = (freshLink, staleLink) => {
+		const remove = () => staleLink.remove()
+		if (freshLink.sheet) {
+			requestAnimationFrame(remove)
+			return
+		}
+		freshLink.addEventListener("load", remove, { once: true })
+	}
+	for (const link of Array.from(document.querySelectorAll(stylesheetSelector))) {
+		const url = new URL(link.href, location.href)
+		if (url.origin !== location.origin || url.searchParams.get("v") === version) continue
+		url.searchParams.set("v", version)
+		if (loaded.has(url.href)) {
+			const freshLink = findLoadedLink(url.href)
+			if (freshLink && freshLink !== link) removeAfterLoad(freshLink, link)
+			continue
+		}
+		const freshLink = document.createElement("link")
+		freshLink.rel = "stylesheet"
+		freshLink.href = url.href
+		link.parentNode?.insertBefore(freshLink, link.nextSibling)
+		loaded.add(url.href)
+		removeAfterLoad(freshLink, link)
+	}
+})();
+function e(e,t){var n={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&typeof Object.getOwnPropertySymbols==`function`)for(var i=0,r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(n[r[i]]=e[r[i]]);return n}function t(e,t){var n=document.querySelector(`script[src="`.concat(e,`"]`));if(n===null)return null;var r=s(e,t),i=n.cloneNode();if(delete i.dataset.uidAuto,Object.keys(i.dataset).length!==Object.keys(r.dataset).length)return null;var a=!0;return Object.keys(i.dataset).forEach(function(e){i.dataset[e]!==r.dataset[e]&&(a=!1)}),a?n:null}function n(e){var t=e.url,n=e.attributes,r=e.onSuccess,i=e.onError,a=s(t,n);a.onerror=i,a.onload=r,document.head.insertBefore(a,document.head.firstElementChild)}function r(t){var n=t.sdkBaseUrl,r=t.environment,s=e(t,[`sdkBaseUrl`,`environment`]),c=n||o(r),l=s,u=Object.keys(l).filter(function(e){return l[e]!==void 0&&l[e]!==null&&l[e]!==``}).reduce(function(e,t){var n=l[t].toString();return t=i(t),t.substring(0,4)===`data`||t===`crossorigin`?e.attributes[t]=n:e.queryParams[t]=n,e},{queryParams:{},attributes:{}}),d=u.queryParams,f=u.attributes;return d[`merchant-id`]&&d[`merchant-id`].indexOf(`,`)!==-1&&(f[`data-merchant-id`]=d[`merchant-id`],d[`merchant-id`]=`*`),{url:``.concat(c,`?`,a(d)),attributes:f}}function i(e){return e.replace(/[A-Z]+(?![a-z])|[A-Z]/g,function(e,t){return(t?`-`:``)+e.toLowerCase()})}function a(e){var t=``;return Object.keys(e).forEach(function(n){t.length!==0&&(t+=`&`),t+=n+`=`+e[n]}),t}function o(e){return e===`sandbox`?`https://www.sandbox.paypal.com/sdk/js`:`https://www.paypal.com/sdk/js`}function s(e,t){t===void 0&&(t={});var n=document.createElement(`script`);return n.src=e,Object.keys(t).forEach(function(e){n.setAttribute(e,t[e]),e===`data-csp-nonce`&&n.setAttribute(`nonce`,t[`data-csp-nonce`])}),n}function c(e,n){if(n===void 0&&(n=Promise),d(e,n),typeof document>`u`)return n.resolve(null);var i=r(e),a=i.url,o=i.attributes,s=o[`data-namespace`]||`paypal`,c=u(s);return o[`data-js-sdk-library`]||(o[`data-js-sdk-library`]=`paypal-js`),t(a,o)&&c?n.resolve(c):l({url:a,attributes:o},n).then(function(){var e=u(s);if(e)return e;throw Error(`The window.`.concat(s,` global variable is not available.`))})}function l(e,t){t===void 0&&(t=Promise),d(e,t);var r=e.url,i=e.attributes;if(typeof r!=`string`||r.length===0)throw Error(`Invalid url.`);if(i!==void 0&&typeof i!=`object`)throw Error(`Expected attributes to be an object.`);return new t(function(e,t){if(typeof document>`u`)return e();n({url:r,attributes:i,onSuccess:function(){return e()},onError:function(){return t(Error(`The script "`.concat(r,`" failed to load. Check the HTTP status code and response body in DevTools to learn more.`)))}})})}function u(e){return window[e]}function d(e,t){if(typeof e!=`object`||!e)throw Error(`Expected an options object.`);var n=e.environment;if(n&&n!==`production`&&n!==`sandbox`)throw Error('The `environment` option must be either "production" or "sandbox".');if(t!==void 0&&typeof t!=`function`)throw Error(`Expected PromisePonyfill to be a function.`)}var f=`https://js.stripe.com/v3`,p=/^https:\/\/js\.stripe\.com\/v3\/?(\?.*)?$/,m=`loadStripe.setLoadParameters was called but an existing Stripe.js script already exists in the document; existing script parameters will be used`,h=function(){for(var e=document.querySelectorAll(`script[src^="`.concat(f,`"]`)),t=0;t<e.length;t++){var n=e[t];if(p.test(n.src))return n}return null},g=function(e){var t=e&&!e.advancedFraudSignals?`?advancedFraudSignals=false`:``,n=document.createElement(`script`);n.src=``.concat(f,t);var r=document.head||document.body;if(!r)throw Error(`Expected document.body not to be null. Stripe.js requires a <body> element.`);return r.appendChild(n),n},_=function(e,t){e&&e._registerWrapper&&e._registerWrapper({name:`stripe-js`,version:`3.4.1`,startTime:t})},v=null,y=null,b=null,x=function(e){return function(){e(Error(`Failed to load Stripe.js`))}},S=function(e,t){return function(){window.Stripe?e(window.Stripe):t(Error(`Stripe.js not available`))}},C=function(e){return v===null?(v=new Promise(function(t,n){if(typeof window>`u`||typeof document>`u`)t(null);else if(window.Stripe&&e&&console.warn(m),window.Stripe)t(window.Stripe);else try{var r=h();if(r&&e)console.warn(m);else if(!r)r=g(e);else if(r&&b!==null&&y!==null){var i;r.removeEventListener(`load`,b),r.removeEventListener(`error`,y),(i=r.parentNode)==null||i.removeChild(r),r=g(e)}b=S(t,n),y=x(n),r.addEventListener(`load`,b),r.addEventListener(`error`,y)}catch(e){n(e);return}}),v.catch(function(e){return v=null,Promise.reject(e)})):v},w=function(e,t,n){if(e===null)return null;var r=e.apply(void 0,t);return _(r,n),r},T,E=!1,D=function(){return T||(T=C(null).catch(function(e){return T=null,Promise.reject(e)}),T)};Promise.resolve().then(function(){return D()}).catch(function(e){E||console.warn(e)});var O=function(){var e=[...arguments];E=!0;var t=Date.now();return D().then(function(n){return w(n,e,t)})};export{c as n,O as t};

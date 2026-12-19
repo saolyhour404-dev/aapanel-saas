@@ -1,0 +1,1502 @@
+/* ==========================================================================
+   aaPanel — Modern SaaS login experience
+   Loaded after the legacy inline login styles; every legacy rule is
+   deliberately overridden here so the existing login JavaScript keeps working.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/static/vite/fonts/inter.woff2") format("woff2");
+}
+
+:root {
+  --lg-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif;
+  --lg-bg: #f4f7fb;
+  --lg-panel: #ffffff;
+  --lg-card: #ffffff;
+  --lg-card-border: #e4eaf2;
+  --lg-surface-subtle: #f8fafc;
+  --lg-input-bg: #fbfcfe;
+  --lg-border: #e4eaf2;
+  --lg-border-strong: #d3dde9;
+  --lg-text: #0f172a;
+  --lg-text-2: #334155;
+  --lg-muted: #64748b;
+  --lg-placeholder: #94a3b8;
+  --lg-primary: #0f9d6b;
+  --lg-primary-strong: #0a7a54;
+  --lg-primary-soft: #e7f7f0;
+  --lg-primary-ring: rgba(15, 157, 107, 0.16);
+  --lg-error: #e5484d;
+  --lg-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 28px 70px -32px rgba(15, 23, 42, 0.22);
+  --lg-shadow-soft: 0 18px 40px -20px rgba(15, 23, 42, 0.2);
+  --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --lg-icon-user: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+  --lg-icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3Cpath d='M12 14.5v2.2'/%3E%3C/svg%3E");
+  --lg-icon-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V6z'/%3E%3Cpath d='M9.3 12l1.9 1.9 3.5-3.7'/%3E%3C/svg%3E");
+  --lg-icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="dark"] {
+  --lg-bg: #0b1120;
+  --lg-panel: #0b1120;
+  --lg-card: #111827;
+  --lg-card-border: #1f2a3c;
+  --lg-surface-subtle: #162033;
+  --lg-input-bg: #0f172a;
+  --lg-border: #1f2a3c;
+  --lg-border-strong: #2d3c53;
+  --lg-text: #f1f5f9;
+  --lg-text-2: #cbd5e1;
+  --lg-muted: #94a3b8;
+  --lg-placeholder: #64748b;
+  --lg-primary: #34d399;
+  --lg-primary-strong: #6ee7b7;
+  --lg-primary-soft: rgba(52, 211, 153, 0.12);
+  --lg-primary-ring: rgba(52, 211, 153, 0.2);
+  --lg-error: #fb7185;
+  --lg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 30px 80px -32px rgba(0, 0, 0, 0.65);
+  --lg-shadow-soft: 0 18px 44px -20px rgba(0, 0, 0, 0.55);
+  --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --lg-icon-user: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+  --lg-icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3Cpath d='M12 14.5v2.2'/%3E%3C/svg%3E");
+  --lg-icon-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V6z'/%3E%3Cpath d='M9.3 12l1.9 1.9 3.5-3.7'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Page shell
+   -------------------------------------------------------------------------- */
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  height: auto;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: var(--lg-bg) !important;
+  color: var(--lg-text-2) !important;
+  font-family: var(--lg-font) !important;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.main {
+  position: relative;
+  display: block !important;
+  width: 100%;
+  min-height: 100vh;
+  height: auto !important;
+}
+
+.main .login-bg {
+  display: none !important;
+}
+
+.saas-auth {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Brand / marketing panel
+   -------------------------------------------------------------------------- */
+.saas-auth__brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: clamp(24px, 4vh, 40px) clamp(30px, 4.2vw, 60px) clamp(22px, 3.4vh, 34px);
+  overflow: hidden;
+  color: #f8fafc;
+  background:
+    radial-gradient(820px 560px at 88% 8%, rgba(16, 185, 129, 0.25), transparent 62%),
+    radial-gradient(680px 560px at 4% 100%, rgba(56, 189, 248, 0.16), transparent 60%),
+    linear-gradient(155deg, #06131f 0%, #0a1b2a 48%, #0a2827 100%);
+  box-sizing: border-box;
+}
+
+.saas-brand__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(8px);
+}
+
+.saas-brand__glow--a {
+  top: -180px;
+  right: -160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.22) 0%, transparent 68%);
+}
+
+.saas-brand__glow--b {
+  bottom: -220px;
+  left: -160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 68%);
+}
+
+.saas-brand__grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(860px 620px at 28% 24%, #000 0%, transparent 85%);
+  mask-image: radial-gradient(860px 620px at 28% 24%, #000 0%, transparent 85%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.saas-brand__header,
+.saas-brand__body,
+.saas-brand__footer,
+.saas-brand__preview {
+  position: relative;
+  z-index: 2;
+}
+
+.saas-brand__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: saas-rise 0.6s var(--lg-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+.saas-brand__mark {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ffffff 0%, #e8fbf3 100%);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.saas-brand__mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.saas-brand__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.saas-brand__name strong {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.saas-brand__name span {
+  color: rgba(203, 213, 225, 0.58);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.saas-brand__chip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.saas-brand__body {
+  max-width: 560px;
+  margin-top: clamp(22px, 5.5vh, 68px);
+  margin-bottom: auto;
+  animation: saas-rise 0.65s 0.06s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.saas-brand__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(12px, 2vh, 20px);
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: rgba(52, 211, 153, 0.08);
+  color: #a7f3d0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.saas-brand__eyebrow i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+.saas-brand__body h1 {
+  margin: 0 0 clamp(14px, 2.2vh, 20px);
+  color: #ffffff;
+  font-family: var(--lg-font);
+  font-size: clamp(34px, 4.2vw, 58px);
+  font-weight: 680;
+  line-height: 1.05;
+  letter-spacing: -0.042em;
+}
+
+.saas-brand__body h1 em {
+  display: inline-block;
+  font-style: normal;
+  background: linear-gradient(118deg, #a7f3d0 0%, #5eead4 52%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.saas-brand__body > p {
+  max-width: 500px;
+  margin: 0 0 clamp(20px, 3.6vh, 34px);
+  color: rgba(203, 213, 225, 0.72);
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.72;
+  font-weight: 400;
+}
+
+.saas-brand__points {
+  display: grid;
+  gap: clamp(12px, 2vh, 17px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saas-brand__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.saas-point__icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.saas-point__icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.saas-brand__points strong {
+  display: block;
+  color: #f1f5f9;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
+}
+
+.saas-brand__points small {
+  display: block;
+  margin-top: 3px;
+  color: rgba(203, 213, 225, 0.6);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.saas-brand__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(20px, 3.4vh, 32px);
+  padding-top: clamp(16px, 2.4vh, 24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(203, 213, 225, 0.5);
+  font-size: 11.5px;
+  font-weight: 450;
+  animation: saas-rise 0.65s 0.12s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.saas-brand__chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.saas-brand__chips span {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+/* Ambient product preview peeking from the right edge of the brand panel */
+.saas-brand__preview {
+  position: absolute;
+  top: clamp(100px, 14.5vh, 146px);
+  right: -44px;
+  width: 272px;
+  z-index: 1;
+  opacity: 0.42;
+  transform: rotate(3deg);
+  pointer-events: none;
+  animation: saas-rise 0.8s 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.preview-window {
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.preview-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.preview-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.preview-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.preview-title {
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.preview-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a7f3d0;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.preview-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+.preview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.preview-metrics > div {
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(8, 20, 32, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.preview-metrics small {
+  display: block;
+  color: rgba(203, 213, 225, 0.56);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.preview-metrics strong {
+  display: block;
+  margin: 3px 0 6px;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.preview-bar {
+  display: block;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.preview-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34d399, #5eead4);
+}
+
+.preview-chart {
+  display: block;
+  width: 100%;
+  height: 54px;
+  border-radius: 10px;
+  background: rgba(8, 20, 32, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   Auth panel + card
+   -------------------------------------------------------------------------- */
+.saas-auth__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 40px 30px;
+  background:
+    radial-gradient(720px 460px at 86% 0%, rgba(15, 157, 107, 0.065), transparent 62%),
+    radial-gradient(560px 400px at 0% 100%, rgba(59, 130, 246, 0.045), transparent 60%),
+    var(--lg-panel);
+  box-sizing: border-box;
+  transition: background-color 0.25s ease;
+}
+
+.saas-auth__panel-inner {
+  width: 100%;
+  max-width: 436px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+/* Main login card (the `.login` hook is still used by the legacy JS) */
+.main .login {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 36px 34px 28px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--lg-card-border) !important;
+  border-radius: 24px !important;
+  background: var(--lg-card) !important;
+  box-shadow: var(--lg-shadow-card) !important;
+  color: var(--lg-text-2) !important;
+  font-family: var(--lg-font);
+  font-size: 13px;
+  text-align: left;
+  overflow: visible !important;
+  animation: saas-rise 0.6s 0.05s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.main .login.code {
+  height: auto !important;
+}
+
+.main .login .last_token,
+.main .login .apsess_token,
+.main .login .public_key {
+  display: none !important;
+}
+
+.main .login .account {
+  display: block;
+  position: static;
+}
+
+.main .login .account.hide,
+.main .login .scan_code.hide,
+.main .login .form_item.check_code.hide {
+  display: none !important;
+}
+
+/* Card heading */
+.saas-login-head {
+  margin-bottom: 24px;
+}
+
+.saas-login-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-right: 46px;
+}
+
+.saas-form-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.saas-form-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #17a673, #0b7a55);
+  box-shadow: 0 0 0 3px var(--lg-primary-soft);
+}
+
+.main .login .account .form_title {
+  display: inline-block !important;
+  height: auto !important;
+  max-width: 190px;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font) !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.005em;
+  text-align: left !important;
+  cursor: default !important;
+}
+
+.saas-login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--lg-primary) 14%, transparent);
+  background: var(--lg-primary-soft);
+  color: var(--lg-primary-strong);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+
+.saas-login-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.saas-login-head h1 {
+  margin: 0 0 8px;
+  color: var(--lg-text);
+  font-family: var(--lg-font);
+  font-size: 27px;
+  font-weight: 680;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+.saas-login-head .saas-login-sub {
+  margin: 0;
+  color: var(--lg-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Form layout */
+.main .login .login_form {
+  margin: 0;
+  padding: 0;
+}
+
+.main .login .account .form_item {
+  position: relative !important;
+  margin: 0 0 15px !important;
+  padding: 0 !important;
+}
+
+.main .login .saas-label {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--lg-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.002em;
+}
+
+.main .login .form_input {
+  width: 100% !important;
+  height: 46px !important;
+  padding: 0 14px 0 41px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--lg-border-strong) !important;
+  border-radius: 12px !important;
+  background-color: var(--lg-input-bg) !important;
+  background-repeat: no-repeat !important;
+  background-position: 14px center !important;
+  background-size: 17px 17px !important;
+  box-shadow: none !important;
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font) !important;
+  font-size: 13.5px !important;
+  font-weight: 450 !important;
+  line-height: normal !important;
+  outline: none !important;
+  z-index: 1;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+#username.form_input {
+  background-image: var(--lg-icon-user) !important;
+}
+
+#password.form_input {
+  background-image: var(--lg-icon-lock) !important;
+}
+
+#code.form_input {
+  background-image: var(--lg-icon-shield) !important;
+}
+
+.main .login .form_input::placeholder {
+  color: var(--lg-placeholder) !important;
+  opacity: 1;
+  font-weight: 450;
+}
+
+.main .login .form_input:hover {
+  border-color: color-mix(in srgb, var(--lg-primary) 42%, var(--lg-border-strong)) !important;
+}
+
+.main .login .form_input:focus {
+  border-color: var(--lg-primary) !important;
+  background-color: var(--lg-card) !important;
+  box-shadow: 0 0 0 4px var(--lg-primary-ring) !important;
+}
+
+.main .login .form_input:-webkit-autofill,
+.main .login .form_input:-webkit-autofill:hover,
+.main .login .form_input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--lg-input-bg) inset !important;
+  -webkit-text-fill-color: var(--lg-text) !important;
+  caret-color: var(--lg-text);
+  transition: background-color 9999s ease-out 0s;
+}
+
+.main .login .form_input.validform_error {
+  border-color: var(--lg-error) !important;
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.12) !important;
+}
+
+/* Inline validation tips flow below the field instead of covering it */
+.main .login .validform_checktip {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  display: none;
+  width: auto !important;
+  height: auto !important;
+  margin: 6px 0 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--lg-error) !important;
+  font-family: var(--lg-font);
+  font-size: 12px !important;
+  font-weight: 450;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  z-index: auto !important;
+}
+
+.main .login .validform_checktip.validform_wrong {
+  display: block;
+  padding: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--lg-error) !important;
+}
+
+/* Server-side error banner */
+.main .login .account .error_tips {
+  position: static !important;
+  top: auto !important;
+  display: block;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lg-error) !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.main .login .account .error_tips:not(:empty) {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(229, 72, 77, 0.2);
+  background: rgba(229, 72, 77, 0.08);
+}
+
+/* Verification code row */
+.main .login .form_item.check_code:not(.hide) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.main .login .form_item.check_code > .saas-label {
+  flex: 0 0 100%;
+  margin-bottom: 0;
+}
+
+.main .login .form_item.check_code > .form_input {
+  flex: 1 1 140px;
+  width: auto !important;
+  min-width: 0;
+}
+
+.main .login .form_item.check_code .check_img {
+  width: 112px !important;
+  height: 46px !important;
+  flex: 0 0 112px;
+  margin: 0 !important;
+  padding: 0;
+  border: 1px solid var(--lg-border-strong) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  object-fit: cover;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.main .login .form_item.check_code > .validform_checktip {
+  flex: 0 0 100%;
+  margin-top: -1px !important;
+}
+
+/* Primary submit button */
+.main .login .login_btn {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100% !important;
+  height: 47px !important;
+  margin-top: 7px;
+  padding: 0 18px !important;
+  box-sizing: border-box;
+  border: none !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #12a873 0%, #0b855a 100%) !important;
+  color: #ffffff !important;
+  font-family: var(--lg-font) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-shadow: none !important;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgba(11, 133, 90, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.main .login .login_btn::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--lg-icon-arrow) center / contain no-repeat;
+  transition: transform 0.16s ease;
+}
+
+.main .login .login_btn:hover {
+  background: linear-gradient(135deg, #0f9c6b 0%, #09764f 100%) !important;
+  box-shadow: 0 14px 28px -12px rgba(11, 133, 90, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transform: translateY(-1px);
+}
+
+.main .login .login_btn:hover::after {
+  transform: translateX(2px);
+}
+
+.main .login .login_btn:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 14px -8px rgba(11, 133, 90, 0.5) !important;
+}
+
+.main .login .login_btn:focus-visible {
+  outline: 2px solid var(--lg-primary);
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .main .login .login_btn {
+  background: linear-gradient(135deg, #149a6c 0%, #0b7451 100%) !important;
+}
+
+/* Language selector + forgot password */
+.saas-login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.main .login .login_lang {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.main .login .login_lang .lang_label {
+  margin: 0 2px 0 0 !important;
+  color: var(--lg-muted) !important;
+  font-family: var(--lg-font);
+  font-size: 11.5px !important;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.main .login .account select#lang_select {
+  height: 30px !important;
+  max-width: 124px;
+  margin: 0 !important;
+  padding: 0 22px 0 6px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+  background-image: var(--lg-select-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 5px center !important;
+  background-size: 12px 12px !important;
+  color: var(--lg-text-2) !important;
+  font-family: var(--lg-font) !important;
+  font-size: 12px !important;
+  font-weight: 550 !important;
+  line-height: 28px !important;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.main .login .account select#lang_select:hover {
+  background-color: var(--lg-surface-subtle) !important;
+  border-color: var(--lg-border) !important;
+}
+
+.main .login .account select#lang_select:focus-visible {
+  border-color: var(--lg-primary) !important;
+  box-shadow: 0 0 0 3px var(--lg-primary-ring);
+}
+
+.main .login .account .forget_pwd {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+  color: var(--lg-primary-strong) !important;
+  font-family: var(--lg-font);
+  font-size: 12px !important;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.main .login .account .forget_pwd:hover {
+  color: var(--lg-primary) !important;
+  text-decoration: none !important;
+}
+
+/* Optional acceleration node selector */
+.main .login .static_cdn {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: auto !important;
+  margin-top: 12px;
+  opacity: 1 !important;
+}
+
+.main .login .static_cdn .cont {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+}
+
+.main .login .static_cdn .name {
+  height: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--lg-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.main .login .static_cdn select {
+  height: 30px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--lg-border);
+  border-radius: 8px;
+  background: var(--lg-surface-subtle);
+  color: var(--lg-text-2);
+  font-family: var(--lg-font);
+  font-size: 12px;
+}
+
+/* Trust note */
+.saas-login-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lg-border);
+  color: var(--lg-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.saas-login-secure svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--lg-primary);
+}
+
+/* QR login toggle (sprite behaviour is kept, only resized and softened) */
+.main .login .entrance {
+  position: absolute !important;
+  top: 24px !important;
+  right: 24px !important;
+  z-index: 6;
+}
+
+.main .login .entrance .bg_img {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px;
+  border: 1px solid var(--lg-border) !important;
+  background-color: var(--lg-surface-subtle) !important;
+  background-image: var(--login-qr-code-img) !important;
+  background-size: 72px 72px !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
+  opacity: 0.82;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: opacity 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.main .login .entrance .bg_img:hover {
+  background-position: -36px 0 !important;
+  opacity: 1;
+  border-color: var(--lg-border-strong) !important;
+  transform: translateY(-1px);
+}
+
+.main .login .entrance .bg_img.pc {
+  background-position: 0 -36px !important;
+}
+
+.main .login .entrance .bg_img.pc:hover {
+  background-position: -36px -36px !important;
+}
+
+.main .login .entrance .tips {
+  position: absolute !important;
+  top: 44px !important;
+  right: 0 !important;
+  left: auto !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 30px;
+  margin: 0;
+  padding: 0 10px !important;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.45);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+
+.main .login .entrance:hover .tips,
+.main .login .entrance:focus-within .tips {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* In QR mode the toggle already shows the account-login glyph, so the
+   "QR login" hint would cover the scan heading. */
+.main .login .entrance:has(.bg_img.pc) .tips {
+  display: none !important;
+}
+
+.main .login .entrance .tips::before {
+  display: none !important;
+}
+
+.main .login .entrance .tips .icon {
+  width: 13px !important;
+  height: 13px !important;
+  flex: none;
+  background-size: contain;
+  background-position: center;
+}
+
+.main .login .entrance .tips .text {
+  margin: 0;
+  color: #ffffff !important;
+  font-family: var(--lg-font);
+  font-size: 11px !important;
+  font-weight: 550;
+  line-height: 1;
+}
+
+/* Mobile app QR login view */
+.main .login .scan_code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 392px;
+  padding: 14px 2px 8px;
+  box-sizing: border-box;
+}
+
+.main .login .scan_code .scan_title {
+  margin: 0 0 4px !important;
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font);
+  font-size: 21px !important;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.main .login .scan_code .login_qrcode {
+  margin: 16px 0 4px;
+  padding: 14px !important;
+  border: 1px solid var(--lg-border);
+  border-radius: 18px;
+  background: #ffffff !important;
+  box-shadow: 0 14px 30px -20px rgba(15, 23, 42, 0.28);
+}
+
+.main .login .scan_code .qrcode {
+  width: 150px !important;
+  height: 150px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main .login .scan_code .qrcode img,
+.main .login .scan_code .qrcode canvas {
+  display: block;
+  width: 150px !important;
+  height: 150px !important;
+}
+
+.main .login .scan_code .scan_tip {
+  margin-top: 14px !important;
+  color: var(--lg-muted);
+  text-align: center;
+}
+
+.main .login .scan_tip .link {
+  font-size: 0;
+  line-height: 1.6;
+}
+
+.main .login .scan_tip .link a,
+.main .login .scan_tip .link span {
+  font-size: 12.5px;
+}
+
+.main .login .scan_tip .link a.bt_link {
+  margin-left: 3px;
+  color: var(--lg-primary-strong) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.main .login .scan_tip .desc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.main .login .scan_tip .desc .icon {
+  width: 15px !important;
+  height: 15px !important;
+  background-size: contain;
+  background-position: center;
+  opacity: 0.7;
+}
+
+.main .login .scan_tip .desc .text {
+  margin-left: 0 !important;
+  color: var(--lg-muted) !important;
+  font-family: var(--lg-font);
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Panel footer links */
+.saas-auth__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  color: var(--lg-muted);
+  font-family: var(--lg-font);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.5;
+  animation: saas-rise 0.6s 0.12s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.saas-auth__foot a {
+  color: var(--lg-text-2);
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.saas-auth__foot a:hover {
+  color: var(--lg-primary-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Legacy overlays that remain part of the login flow
+   -------------------------------------------------------------------------- */
+.verification_view .v_title {
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font);
+}
+
+.verification_view .v_input input {
+  border: 1px solid var(--lg-border-strong) !important;
+  border-radius: 12px !important;
+  background: var(--lg-input-bg) !important;
+  box-shadow: none !important;
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font);
+}
+
+.verification_view .v_btn button {
+  border: none !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #12a873 0%, #0b855a 100%) !important;
+  font-family: var(--lg-font);
+  font-weight: 600;
+  box-shadow: 0 10px 22px -10px rgba(11, 133, 90, 0.55) !important;
+  text-shadow: none !important;
+}
+
+.verification_view .v_tips {
+  color: var(--lg-muted) !important;
+  font-family: var(--lg-font);
+}
+
+.layui-layer-msg {
+  border-radius: 14px !important;
+  border: 1px solid var(--lg-border) !important;
+  background-color: var(--lg-card) !important;
+  box-shadow: var(--lg-shadow-soft) !important;
+}
+
+.layui-layer-msg .layui-layer-content {
+  color: var(--lg-text) !important;
+  font-family: var(--lg-font);
+}
+
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+@keyframes saas-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-brand__header,
+  .saas-brand__body,
+  .saas-brand__footer,
+  .saas-brand__preview,
+  .main .login,
+  .saas-auth__foot {
+    animation: none !important;
+  }
+
+  .main .login .login_btn,
+  .main .login .entrance .bg_img,
+  .main .login .entrance .tips {
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1320px) {
+  .saas-brand__preview {
+    display: none;
+  }
+
+  .saas-auth__brand {
+    padding-left: clamp(28px, 4vw, 48px);
+    padding-right: clamp(28px, 4vw, 48px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .saas-auth {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .saas-auth__panel {
+    padding: 36px 28px 26px;
+  }
+
+  .saas-brand__chip {
+    display: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .saas-auth {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    grid-template-rows: auto 1fr;
+  }
+
+  .saas-auth__brand {
+    min-height: 0;
+    padding: 18px 22px 22px;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .saas-brand__glow--a {
+    top: -220px;
+    right: -140px;
+    width: 420px;
+    height: 420px;
+  }
+
+  .saas-brand__glow--b,
+  .saas-brand__grid,
+  .saas-brand__preview,
+  .saas-brand__body > p,
+  .saas-brand__points,
+  .saas-brand__footer {
+    display: none;
+  }
+
+  .saas-brand__header {
+    margin-bottom: 20px;
+  }
+
+  .saas-brand__mark {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border-radius: 11px;
+  }
+
+  .saas-brand__body {
+    margin: 0;
+    max-width: 560px;
+  }
+
+  .saas-brand__eyebrow {
+    margin-bottom: 10px;
+    padding: 4px 9px 4px 7px;
+    font-size: 10px;
+  }
+
+  .saas-brand__body h1 {
+    margin: 0;
+    font-size: clamp(26px, 5.4vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .saas-auth__panel {
+    justify-content: flex-start;
+    padding: 26px 22px 26px;
+  }
+
+  .saas-auth__panel-inner {
+    max-width: 464px;
+  }
+}
+
+@media (max-width: 560px) {
+  .saas-auth__brand {
+    padding: 16px 18px 18px;
+  }
+
+  .saas-brand__eyebrow,
+  .saas-brand__body h1 {
+    display: none;
+  }
+
+  .saas-brand__header {
+    margin-bottom: 0;
+  }
+
+  .saas-brand__name span {
+    font-size: 9.5px;
+  }
+
+  .saas-auth__panel {
+    padding: 18px 14px 22px;
+    justify-content: flex-start;
+  }
+
+  .saas-auth__panel-inner {
+    max-width: 480px;
+    gap: 16px;
+  }
+
+  .main .login {
+    padding: 28px 22px 22px !important;
+    border-radius: 20px !important;
+  }
+
+  .saas-login-head {
+    margin-bottom: 20px;
+  }
+
+  .saas-login-head h1 {
+    font-size: 24px;
+  }
+
+  .main .login .entrance {
+    top: 18px !important;
+    right: 18px !important;
+  }
+
+  .saas-auth__foot {
+    justify-content: center;
+    text-align: center;
+  }
+}
